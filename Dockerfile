@@ -7,6 +7,9 @@ RUN pip install --no-cache-dir oci && \
     assert hashlib.sha256(data).hexdigest() == "679b1b80e58ea632a760c26c853badb71ddefd85d862410256c3e2b027de3970"; \
     open("/app/snatch.py", "wb").write(data)'
 
+COPY run_snatch.py /app/run_snatch.py
+RUN chmod +x /app/run_snatch.py
+
 RUN printf '%s\n' \
   '#!/bin/sh' \
   'set -eu' \
@@ -19,7 +22,7 @@ RUN printf '%s\n' \
   'printf "%s\n" "$SSH_PUBLIC_KEY" > /root/.ssh/id_ed25519.pub' \
   'export OCI_CONFIG_FILE=/root/.oci/config' \
   'export SSH_PUBLIC_KEY_FILE=/root/.ssh/id_ed25519.pub' \
-  'exec python3 -u /app/snatch.py' \
+  'exec python3 -u /app/run_snatch.py' \
   > /app/entrypoint.sh && chmod +x /app/entrypoint.sh
 
 ENTRYPOINT ["/app/entrypoint.sh"]
